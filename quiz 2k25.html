@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Quiz Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-color: #12121c;
+        --primary-color: #8a4fff;
+        --card-bg: rgba(255, 255, 255, 0.05);
+        --text-color: #e0e0e0;
+        --accent-green: #39d353;
+        --accent-yellow: #f0db4f;
+        --accent-red: #ff4d4d;
+    }
+
+    * {margin:0;padding:0;box-sizing:border-box;}
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--bg-color);
+        background-image: radial-gradient(circle at 1% 1%, rgba(138, 79, 255, 0.3) 0%, transparent 40%),
+                          radial-gradient(circle at 99% 99%, rgba(57, 211, 83, 0.3) 0%, transparent 50%);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 40px 20px;
+    }
+
+    .quiz-container {
+        width: 100%;
+        max-width: 900px;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        padding: 30px;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--accent-green), var(--accent-yellow), var(--primary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 30px;
+    }
+
+    .tabs {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-link {
+        padding: 10px 20px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        color: var(--text-color);
+        font-size: 1rem;
+        font-weight: 600;
+        position: relative;
+        transition: color 0.3s ease;
+    }
+
+    .tab-link::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background-color: var(--primary-color);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .tab-link.active { color: var(--primary-color); }
+    .tab-link.active::after { transform: scaleX(1); }
+
+    .tab-link[data-difficulty="easy"].active { color: var(--accent-green); }
+    .tab-link[data-difficulty="easy"].active::after { background-color: var(--accent-green); }
+    .tab-link[data-difficulty="medium"].active { color: var(--accent-yellow); }
+    .tab-link[data-difficulty="medium"].active::after { background-color: var(--accent-yellow); }
+    .tab-link[data-difficulty="hard"].active { color: var(--accent-red); }
+    .tab-link[data-difficulty="hard"].active::after { background-color: var(--accent-red); }
+
+    .tab-content { display: none; }
+    .tab-content.active {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .qa-block {
+        background: rgba(0,0,0,0.2);
+        border-radius: 10px;
+        padding: 20px;
+        border-left: 5px solid;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    #easy .qa-block { border-color: var(--accent-green); }
+    #medium .qa-block { border-color: var(--accent-yellow); }
+    #hard .qa-block { border-color: var(--accent-red); }
+    .qa-block:hover { transform: translateY(-5px); background: rgba(0,0,0,0.4); }
+
+    .question { font-weight: 600; font-size: 1.1rem; margin-bottom: 10px; }
+    .answer { color: #b0b0b0; max-height: 0; overflow: hidden; transition: max-height 0.5s ease-in-out; font-style: italic; }
+    .qa-block.open .answer { max-height: 100px; }
+</style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Tech Quiz Challenge</h1>
+
+    <nav class="tabs">
+        <button class="tab-link active" data-difficulty="easy">Easy</button>
+        <button class="tab-link" data-difficulty="medium">Medium</button>
+        <button class="tab-link" data-difficulty="hard">Hard</button>
+    </nav>
+
+    <div id="easy" class="tab-content active"></div>
+    <div id="medium" class="tab-content"></div>
+    <div id="hard" class="tab-content"></div>
+</div>
+
+<script>
+const questions = {
+    easy: [
+        {q:"Founder of Microsoft?", a:"Bill Gates"},
+        {q:"Founder of Apple?", a:"Steve Jobs"},
+        {q:"Founder of Facebook?", a:"Mark Zuckerberg"},
+        {q:"Founder of Tesla?", a:"Elon Musk"},
+        {q:"India’s first supercomputer?", a:"PARAM 8000"},
+        {q:"First search engine on internet?", a:"Archie"},
+        {q:".in domain belongs to which country?", a:"India"},
+        {q:".uk domain belongs to which country?", a:"United Kingdom"},
+        {q:"Android mascot’s color?", a:"Green"},
+        {q:"Linux mascot animal?", a:"Penguin"},
+        {q:"iPhone operating system name?", a:"iOS"},
+        {q:"Google’s web browser name?", a:"Chrome"},
+        {q:"Microsoft’s web browser name (current)?", a:"Edge"},
+        {q:"Most popular social media platform (by users)?", a:"Facebook"},
+        {q:"World’s largest online retailer?", a:"Amazon"},
+        {q:"CEO of Google (2025)?", a:"Sundar Pichai"},
+        {q:"Programming language used to create Android apps?", a:"Java"},
+        {q:"Full form of URL (last word)?", a:"Locator"},
+        {q:"Full form of CPU (last word)?", a:"Unit"},
+        {q:"Full form of RAM (last word)?", a:"Memory"},
+        {q:"Full form of GPU (last word)?", a:"Unit"},
+        {q:"What is USB mainly used for?", a:"Data"},
+        {q:"Which company makes Galaxy smartphones?", a:"Samsung"},
+        {q:"Which company makes ThinkPad laptops?", a:"Lenovo"},
+        {q:"What company owns LinkedIn?", a:"Microsoft"},
+        {q:"WhatsApp was bought by which company?", a:"Meta"},
+        {q:"YouTube owned by which company?", a:"Google"},
+        {q:"Founder of Wikipedia?", a:"Jimmy Wales"},
+        {q:"India’s biggest IT company?", a:"TCS"},
+        {q:"Amazon’s cloud service brand?", a:"AWS"}
+    ],
+    medium: [
+        {q:"World’s first web browser with GUI?", a:"Mosaic"},
+        {q:"First email service on internet?", a:"Hotmail"},
+        {q:"First smartphone (brand)?", a:"IBM Simon"},
+        {q:"First programming language?", a:"Fortran"},
+        {q:"Linux first released in which year?", a:"1991"},
+        {q:"Which search engine was called BackRub?", a:"Google"},
+        {q:"CAPTCHA full form (last word)?", a:"Apart"},
+        {q:"Which company launched first 1TB hard drive?", a:"Hitachi"},
+        {q:"Which company created Java language?", a:"Sun"},
+        {q:"Which company created C language?", a:"Bell"},
+        {q:"GitHub primarily used for?", a:"Repositories"},
+        {q:"Device used to convert digital to analog signals?", a:"Modem"},
+        {q:"Raspberry Pi boards produced by?", a:"Raspberry Pi Foundation"},
+        {q:"Microsoft’s hybrid tablet brand?", a:"Surface"},
+        {q:"Twitter now known as?", a:"X"},
+        {q:"World’s first computer virus name?", a:"Creeper"},
+        {q:"India’s first satellite?", a:"Aryabhata"},
+        {q:"World’s first website URL started with http or https?", a:"HTTP"},
+        {q:"Common port number for HTTP?", a:"80"},
+        {q:"Common port number for HTTPS?", a:"443"},
+        {q:"Data unit equal to 1024 GB?", a:"Terabyte"},
+        {q:"What does DNS stand for (last word)?", a:"System"},
+        {q:"First Indian digital payment app?", a:"Paytm"},
+        {q:"Term for malicious software?", a:"Malware"},
+        {q:"Expansion of BIOS (last word)?", a:"System"},
+        {q:"Famous AI lab acquired by Google in 2014?", a:"DeepMind"},
+        {q:"Linux distribution developed by Canonical?", a:"Ubuntu"},
+        {q:"Social network launched by Google in 2011?", a:"Google+"},
+        {q:"File compression format with .rar?", a:"RAR"},
+        {q:"Founder of OpenAI?", a:"Elon Musk"}
+    ],
+    hard: [
+        {q:"Name of first microprocessor by Intel?", a:"4004"},
+        {q:"UNIX was developed at which company?", a:"Bell"},
+        {q:"First domain name ever registered?", a:"symbolics.com"},
+        {q:"First computer virus for MS-DOS?", a:"Brain"},
+        {q:"Term for self-replicating code?", a:"Worm"},
+        {q:"Protocol used for sending emails?", a:"SMTP"},
+        {q:"Protocol used for receiving emails (older)?", a:"POP3"},
+        {q:"Protocol used for secure file transfer?", a:"SFTP"},
+        {q:"Full form of SSH (last word)?", a:"Shell"},
+        {q:"Full form of SMTP (last word)?", a:"Protocol"},
+        {q:"Port number of FTP?", a:"21"},
+        {q:"Port number of SSH?", a:"22"},
+        {q:"Encryption standard used in Wi-Fi?", a:"WPA2"},
+        {q:"Term for hidden network attack (listening)?", a:"Sniffing"},
+        {q:"Founder of Linux?", a:"Linus Torvalds"},
+        {q:"Founder of Free Software Foundation?", a:"Richard Stallman"},
+        {q:"First blockchain cryptocurrency?", a:"Bitcoin"},
+        {q:"Algorithm used in Bitcoin hashing?", a:"SHA‑256"},
+        {q:"Vulnerability discovered in CPUs in 2018?", a:"Meltdown"},
+        {q:"Modern browser engine by Apple?", a:"WebKit"},
+        {q:"Term for small malicious code in macros?", a:"MacroVirus"},
+        {q:"Data structure used in blockchains?", a:"MerkleTree"},
+        {q:"Technique to reduce overfitting in ML?", a:"Regularization"},
+        {q:"Modern replacement of BIOS?", a:"UEFI"},
+        {q:"Name of India’s fastest supercomputer (2024)?", a:"Param Siddhi AI"},
+        {q:"First Indian IT company to cross $100B valuation?", a:"TCS"},
+        {q:"Tool to orchestrate containers besides Docker?", a:"Kubernetes"},
+        {q:"What does RAID stand for (last word)?", a:"Array"},
+        {q:"Famous AI chip by NVIDIA for datacenters?", a:"H100"},
+        {q:"Largest social network for developers?", a:"GitHub"}
+    ]
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    const tabContainer = document.querySelector('.tabs');
+
+    function populateQuestions() {
+        for (const difficulty in questions) {
+            const contentDiv = document.getElementById(difficulty);
+            contentDiv.innerHTML = '';
+            questions[difficulty].forEach((qa, index) => {
+                const qaBlock = document.createElement('div');
+                qaBlock.className = 'qa-block';
+                qaBlock.innerHTML = `<p class="question">${index+1}. ${qa.q}</p><p class="answer">ans: ${qa.a}</p>`;
+                contentDiv.appendChild(qaBlock);
+            });
+        }
+    }
+
+    function switchTab(e) {
+        if (!e.target.matches('.tab-link')) return;
+        const allTabs = document.querySelectorAll('.tab-link');
+        const allContent = document.querySelectorAll('.tab-content');
+        const difficulty = e.target.dataset.difficulty;
+        allTabs.forEach(tab => tab.classList.remove('active'));
+        allContent.forEach(content => content.classList.remove('active'));
+        e.target.classList.add('active');
+        document.getElementById(difficulty).classList.add('active');
+    }
+
+    function toggleAnswer(e) {
+        const qaBlock = e.target.closest('.qa-block');
+        if(qaBlock) qaBlock.classList.toggle('open');
+    }
+
+    populateQuestions();
+    tabContainer.addEventListener('click', switchTab);
+    document.querySelector('.quiz-container').addEventListener('click', toggleAnswer);
+});
+</script>
+</body>
+</html>
